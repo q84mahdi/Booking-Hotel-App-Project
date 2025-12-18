@@ -1,20 +1,37 @@
 import { createContext, useContext, useReducer } from "react";
 import toast from "react-hot-toast";
+import type { UserType } from "../Types/UserType";
 
-const AuthContext = createContext(null);
+// Types Definition
+interface AuthContextType {
+  user: UserType | null;
+  isAuthenticated: boolean;
+  login: (email: string, password: string) => void;
+  logout: () => void;
+}
 
-const Fake_User = {
+type LoginAction = { type: "login"; payload: UserType };
+type LogoutAction = { type: "logout"; payload: null };
+type Action = LoginAction | LogoutAction;
+
+// Data initialization
+const AuthContext = createContext<AuthContextType | null>(null);
+
+const Fake_User: UserType = {
   name: "Mahdi",
   email: "mahdi@gmail.com",
   password: "1234",
 };
-
 const Initial_State = {
   user: null,
   isAuthenticated: false,
 };
 
-function authReducer(state, action) {
+// Reducer Function
+function authReducer(
+  state: Omit<AuthContextType, "login" | "logout">,
+  action: Action
+) {
   switch (action.type) {
     case "login":
       return {
@@ -29,17 +46,18 @@ function authReducer(state, action) {
       };
 
     default:
-      return "Unknown action";
+      return state;
   }
 }
 
-export function AuthProvider({ children }) {
+// Provider Component
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [{ user, isAuthenticated }, dispatch] = useReducer(
     authReducer,
     Initial_State
   );
 
-  function login(email, password) {
+  function login(email: string, password: string) {
     if (Fake_User.email === email && Fake_User.password === password) {
       dispatch({ type: "login", payload: Fake_User });
     } else {
@@ -48,7 +66,7 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
-    dispatch({ type: "logout" });
+    dispatch({ type: "logout", payload: null });
   }
 
   return (
@@ -65,6 +83,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// Custom Hook
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined)
