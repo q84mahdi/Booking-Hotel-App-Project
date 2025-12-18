@@ -2,8 +2,10 @@ import { useState } from "react";
 
 export default function useGeoLocation() {
   const [isLoading, setIsLoading] = useState(false);
-  const [position, setPosition] = useState({});
-  const [error, setError] = useState(null);
+  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(
+    null
+  );
+  const [error, setError] = useState<string | null>(null);
 
   function getPosition() {
     if (!navigator.geolocation)
