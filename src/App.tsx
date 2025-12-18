@@ -1,7 +1,7 @@
 import { Toaster } from "react-hot-toast";
 import "./App.css";
-import LocationList from "./Components/LocationList/LocationList";
 import { Route, Routes } from "react-router-dom";
+import LocationList from "./Components/LocationList/LocationList";
 import HotelLayout from "./Components/HotelLayout/HotelLayout";
 import AppLayout from "./Components/AppLayout/AppLayout";
 import Hotels from "./Components/Hotels/Hotels";
