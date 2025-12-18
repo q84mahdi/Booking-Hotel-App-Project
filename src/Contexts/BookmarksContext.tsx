@@ -1,19 +1,65 @@
 import { createContext, useContext, useEffect, useReducer } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import type { BookmarkType } from "../Types/BookmarkType";
 
-const BookmarksContext = createContext([]);
+// Types Definition
+interface BookmarksContextType {
+  bookmarks: BookmarkType[];
+  currentBookmark: BookmarkType;
+  error: string;
+  isLoading: boolean;
+  getSingleBookmark: (id: number) => void;
+  createBookmark: (newBookmark: BookmarkType) => void;
+  deleteBookmark: (id: number) => void;
+}
+interface InitialStateType {
+  bookmarks: BookmarkType[];
+  currentBookmark: BookmarkType;
+  error: string;
+  isLoading: boolean;
+}
+
+type LoadingAction = { type: "loading" };
+type BookmarksLoadedAction = {
+  type: "bookmarks/loaded";
+  payload: BookmarkType[];
+};
+type BookmarkLoadedAction = { type: "bookmark/loaded"; payload: BookmarkType };
+type BookmarkCreatedAction = {
+  type: "bookmark/created";
+  payload: BookmarkType;
+};
+type BookmarkDeletedAction = { type: "bookmark/deleted"; payload: number };
+type RejectedAction = { type: "rejected"; payload: string };
+type Action =
+  | LoadingAction
+  | BookmarksLoadedAction
+  | BookmarkLoadedAction
+  | BookmarkCreatedAction
+  | BookmarkDeletedAction
+  | RejectedAction;
+
+// Data initialization
+const BookmarksContext = createContext<BookmarksContextType | null>(null);
 
 const Base_Url = "https://booking-hotel-app-api-eight.vercel.app/bookmarks";
 
-const Initial_State = {
+const Initial_State: InitialStateType = {
   bookmarks: [],
-  currentBookmark: {},
+  currentBookmark: {} as BookmarkType,
   error: "",
   isLoading: false,
 };
 
-function bookmarkReducer(state, action) {
+// Reducer Function
+function bookmarkReducer(
+  state: Omit<
+    BookmarksContextType,
+    "getSingleBookmark" | "createBookmark" | "deleteBookmark"
+  >,
+  action: Action
+) {
   switch (action.type) {
     case "loading":
       return {
@@ -62,7 +108,8 @@ function bookmarkReducer(state, action) {
   }
 }
 
-export function BookmarksProvider({ children }) {
+// Provider Component
+export function BookmarksProvider({ children }: { children: React.ReactNode }) {
   const [{ bookmarks, currentBookmark, error, isLoading }, dispatch] =
     useReducer(bookmarkReducer, Initial_State);
 
@@ -70,9 +117,9 @@ export function BookmarksProvider({ children }) {
     async function getBookmarks() {
       try {
         dispatch({ type: "loading" });
-        const { data } = await axios.get(`${Base_Url}`);
+        const { data } = await axios.get<BookmarkType[]>(`${Base_Url}`);
         dispatch({ type: "bookmarks/loaded", payload: data });
-      } catch (error) {
+      } catch (error: any) {
         toast.error(error?.message);
         dispatch({ type: "rejected", payload: error?.message });
       }
@@ -81,36 +128,36 @@ export function BookmarksProvider({ children }) {
     getBookmarks();
   }, []);
 
-  async function getSingleBookmark(id) {
+  async function getSingleBookmark(id: number) {
     if (currentBookmark?.id === Number(id)) return;
 
     try {
       dispatch({ type: "loading" });
-      const { data } = await axios.get(`${Base_Url}/${id}`);
+      const { data } = await axios.get<BookmarkType>(`${Base_Url}/${id}`);
       dispatch({ type: "bookmark/loaded", payload: data });
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error?.message);
       dispatch({ type: "rejected", payload: error?.message });
     }
   }
 
-  async function createBookmark(newBookmark) {
+  async function createBookmark(newBookmark: BookmarkType) {
     try {
       dispatch({ type: "loading" });
-      const { data } = await axios.post(Base_Url, newBookmark);
+      const { data } = await axios.post<BookmarkType>(Base_Url, newBookmark);
       dispatch({ type: "bookmark/created", payload: data });
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error?.message);
       dispatch({ type: "rejected", payload: error?.message });
     }
   }
 
-  async function deleteBookmark(id) {
+  async function deleteBookmark(id: number) {
     try {
       dispatch({ type: "loading" });
       await axios.delete(`${Base_Url}/${id}`);
       dispatch({ type: "bookmark/deleted", payload: id });
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error?.message);
       dispatch({ type: "rejected", payload: error?.message });
     }
@@ -133,6 +180,7 @@ export function BookmarksProvider({ children }) {
   );
 }
 
+// Custom Hook
 export const useBookmarks = () => {
   const context = useContext(BookmarksContext);
   if (context === undefined)
