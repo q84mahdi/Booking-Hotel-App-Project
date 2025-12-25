@@ -14,7 +14,16 @@ import toast from "react-hot-toast";
 import type { HotelType } from "../../Types/HotelType";
 import type { LeafletMouseEvent } from "leaflet";
 
-function Map({ markerLocations }: { markerLocations: HotelType[] }) {
+interface MapProps {
+  markerLocations: {
+    id: string;
+    latitude: string;
+    longitude: string;
+    host_location: string;
+  }[];
+}
+
+function Map({ markerLocations }: MapProps) {
   const [mapCenter, setMapCenter] = useState<[number, number]>([
     51.50548368506733, -0.12634277343750003,
   ]);

@@ -41,7 +41,9 @@ type Action =
   | RejectedAction;
 
 // Data initialization
-const BookmarksContext = createContext<BookmarksContextType | null>(null);
+const BookmarksContext = createContext<BookmarksContextType>(
+  {} as BookmarksContextType
+);
 
 const Base_Url = "https://booking-hotel-app-api-eight.vercel.app/bookmarks";
 
@@ -92,7 +94,9 @@ function bookmarkReducer(
     case "bookmark/deleted":
       return {
         ...state,
-        bookmarks: state.bookmarks.filter((item) => item.id !== action.payload),
+        bookmarks: state.bookmarks.filter(
+          (item) => item.id !== action.payload.toString()
+        ),
         isLoading: false,
       };
 
@@ -129,7 +133,7 @@ export function BookmarksProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   async function getSingleBookmark(id: number) {
-    if (currentBookmark?.id === Number(id)) return;
+    if (currentBookmark?.id === id.toString()) return;
 
     try {
       dispatch({ type: "loading" });
