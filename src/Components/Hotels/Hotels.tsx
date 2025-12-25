@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Loader from "../Loader/Loader";
 import { useHotels } from "../../Contexts/HotelsContext";
+import type { HotelType } from "../../Types/HotelType";
 
 function Hotels() {
   const { hotels, isLoading, currentHotel } = useHotels();
@@ -24,17 +25,25 @@ function Hotels() {
     </div>
   );
 }
-
 export default Hotels;
 
-export function SearchItem({ item, currentHotel }) {
+interface SearchItemProps {
+  item: HotelType;
+  currentHotel: HotelType;
+}
+
+export function SearchItem({ item, currentHotel }: SearchItemProps) {
   return (
     <div
       className={`search__item ${
         item.id === currentHotel?.id ? "current-hotel" : ""
       }`}
     >
-      <img className="search-item__image" src={item.xl_picture_url} alt={item.name} />
+      <img
+        className="search-item__image"
+        src={item.xl_picture_url}
+        alt={item.name}
+      />
 
       <div className="search-item__desc">
         <p className="location">{item.smart_location}</p>
