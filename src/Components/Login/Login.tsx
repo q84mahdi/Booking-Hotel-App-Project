@@ -7,18 +7,17 @@ function Login() {
   const [password, setPassword] = useState("1234");
 
   const navigate = useNavigate();
-
   const { isAuthenticated, login } = useAuth();
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (email && password) login(email, password);
-  };
 
   useEffect(() => {
     if (isAuthenticated) navigate("/", { replace: true });
   }, [isAuthenticated]);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (email && password) login(email, password);
+  };
 
   return (
     <div className="login-container">
@@ -53,5 +52,4 @@ function Login() {
     </div>
   );
 }
-
 export default Login;
