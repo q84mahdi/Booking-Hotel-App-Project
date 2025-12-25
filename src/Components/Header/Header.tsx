@@ -2,24 +2,24 @@ import { MdLocationOn, MdLogin, MdLogout, MdMenu } from "react-icons/md";
 import { HiCalendar, HiMinus, HiPlus, HiSearch } from "react-icons/hi";
 import { useRef, useState } from "react";
 import useOutsideClick from "../../Hooks/useOutsideClick";
-import "react-date-range/dist/styles.css";
-import "react-date-range/dist/theme/default.css";
-import { DateRange } from "react-date-range";
+import { DateRange, type Range } from "react-date-range";
 import { format } from "date-fns";
+import { useAuth } from "../../Contexts/AuthContext";
 import {
   createSearchParams,
   NavLink,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { useAuth } from "../../Contexts/AuthContext";
+
+import "react-date-range/dist/styles.css";
+import "react-date-range/dist/theme/default.css";
 
 let Initial_Option = {
   adult: 1,
   children: 0,
   room: 1,
 };
-
 let Initial_Date = {
   startDate: new Date(),
   endDate: new Date(),
@@ -28,39 +28,40 @@ let Initial_Date = {
 
 function Header() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const dateRef = useRef<HTMLDivElement>(null);
 
+  const [openOption, setOpenOption] = useState(false);
+  const [option, setOption] = useState(Initial_Option);
+  const [openDate, setOpenDate] = useState(false);
+  const [date, setDate] = useState<Range>(Initial_Date);
   const [destination, setDestination] = useState(
     searchParams.get("destination") || ""
   );
 
-  if (JSON.parse(searchParams.get("option"))) {
+  if (searchParams.get("option")) {
     Initial_Option = {
-      adult: JSON.parse(searchParams.get("option")).adult,
-      children: JSON.parse(searchParams.get("option")).children,
-      room: JSON.parse(searchParams.get("option")).room,
+      adult: JSON.parse(searchParams.get("option") ?? "").adult,
+      children: JSON.parse(searchParams.get("option") ?? "").children,
+      room: JSON.parse(searchParams.get("option") ?? "").room,
     };
   }
-  const [openOption, setOpenOption] = useState(false);
-  const [option, setOption] = useState(Initial_Option);
-
-  if (JSON.parse(searchParams.get("date"))) {
+  if (searchParams.get("date")) {
     Initial_Date = {
-      startDate: new Date(JSON.parse(searchParams.get("date")).startDate),
-      endDate: new Date(JSON.parse(searchParams.get("date")).endDate),
+      startDate: new Date(JSON.parse(searchParams.get("date") ?? "").startDate),
+      endDate: new Date(JSON.parse(searchParams.get("date") ?? "").endDate),
       key: "selection",
     };
   }
-  const [openDate, setOpenDate] = useState(false);
-  const [date, setDate] = useState(Initial_Date);
-
-  const navigate = useNavigate();
 
   const { user, isAuthenticated, logout } = useAuth();
 
-  const dateRef = useRef();
   useOutsideClick(dateRef, "dateDropDown", () => setOpenDate(false));
 
-  const handleChangeOption = (operation, type) => {
+  const handleChangeOption = (
+    operation: "inc" | "dec",
+    type: keyof typeof Initial_Option
+  ) => {
     setOption((prev) => {
       return {
         ...prev,
@@ -68,7 +69,6 @@ function Header() {
       };
     });
   };
-
   const handleSearch = () => {
     const encodedParams = createSearchParams({
       destination,
@@ -84,7 +84,7 @@ function Header() {
   return (
     <div className="header">
       <div className="header__wellcome-text">
-        {isAuthenticated && <span>Hi, {user.name}</span>}
+        {isAuthenticated && <span>Hi, {user?.name}</span>}
       </div>
 
       <div className="header__search">
@@ -110,8 +110,8 @@ function Header() {
             id="dateDropDown"
             onClick={() => setOpenDate(!openDate)}
           >
-            {`${format(date.startDate, "MM/dd/yyyy")} to ${format(
-              date.endDate,
+            {`${format(date.startDate ?? new Date(), "MM/dd/yyyy")} to ${format(
+              date.endDate ?? new Date(),
               "MM/dd/yyyy"
             )}`}
           </div>
@@ -167,29 +167,55 @@ function Header() {
     </div>
   );
 }
-
 export default Header;
 
-function GuestOptionList({ option, onChangeOption, setOpenOption }) {
-  const optionRef = useRef();
+interface GuestOptionListProps {
+  option: typeof Initial_Option;
+  onChangeOption: (
+    operation: "inc" | "dec",
+    type: keyof typeof Initial_Option
+  ) => void;
+  setOpenOption: (open: boolean) => void;
+}
+interface GuestOptionItemProps {
+  type: keyof typeof Initial_Option;
+  option: typeof Initial_Option;
+  minLimit: number;
+  onChangeOption: (
+    operation: "inc" | "dec",
+    type: keyof typeof Initial_Option
+  ) => void;
+}
+interface UserAuthenticationProps {
+  isAuthenticated: boolean;
+  logout: () => void;
+  navigate: (path: string) => void;
+}
+
+function GuestOptionList({
+  option,
+  onChangeOption,
+  setOpenOption,
+}: GuestOptionListProps) {
+  const optionRef = useRef<HTMLDivElement>(null);
   useOutsideClick(optionRef, "optionDropDown", () => setOpenOption(false));
 
   return (
     <div className="options-dropDown" ref={optionRef}>
       <GuestOptionItem
-        type="Adult"
+        type="adult"
         option={option}
         minLimit={1}
         onChangeOption={onChangeOption}
       />
       <GuestOptionItem
-        type="Children"
+        type="children"
         option={option}
         minLimit={0}
         onChangeOption={onChangeOption}
       />
       <GuestOptionItem
-        type="Room"
+        type="room"
         option={option}
         minLimit={1}
         onChangeOption={onChangeOption}
@@ -197,26 +223,32 @@ function GuestOptionList({ option, onChangeOption, setOpenOption }) {
     </div>
   );
 }
-
-function GuestOptionItem({ type, option, minLimit, onChangeOption }) {
+function GuestOptionItem({
+  type,
+  option,
+  minLimit,
+  onChangeOption,
+}: GuestOptionItemProps) {
   return (
     <div className="option-item">
-      <span className="option__text">{type}</span>
+      <span className="option__text">
+        {type.charAt(0).toUpperCase() + type.slice(1)}
+      </span>
 
       <div className="option__counter">
         <button
           className="option__counter__btn"
-          disabled={option[type.toLowerCase()] <= minLimit}
-          onClick={() => onChangeOption("dec", type.toLowerCase())}
+          disabled={option[type] <= minLimit}
+          onClick={() => onChangeOption("dec", type)}
         >
           <HiMinus className="search__icon option" />
         </button>
 
-        <span>{option[type.toLowerCase()]}</span>
+        <span>{option[type]}</span>
 
         <button
           className="option__counter__btn"
-          onClick={() => onChangeOption("inc", type.toLowerCase())}
+          onClick={() => onChangeOption("inc", type)}
         >
           <HiPlus className="search__icon option" />
         </button>
@@ -224,8 +256,11 @@ function GuestOptionItem({ type, option, minLimit, onChangeOption }) {
     </div>
   );
 }
-
-function UserAuthentication({ isAuthenticated, logout, navigate }) {
+function UserAuthentication({
+  isAuthenticated,
+  logout,
+  navigate,
+}: UserAuthenticationProps) {
   const handleAuthentication = () => {
     if (!isAuthenticated) {
       navigate("/login");
@@ -253,11 +288,10 @@ function UserAuthentication({ isAuthenticated, logout, navigate }) {
     </div>
   );
 }
-
 function Menu() {
   const [openMenu, setOpenMenu] = useState(false);
 
-  const menuRef = useRef();
+  const menuRef = useRef<HTMLDivElement>(null);
   useOutsideClick(menuRef, "menuDropDown", () => setOpenMenu(false));
 
   return (

@@ -15,7 +15,7 @@ type LogoutAction = { type: "logout"; payload: null };
 type Action = LoginAction | LogoutAction;
 
 // Data initialization
-const AuthContext = createContext<AuthContextType | null>(null);
+const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 
 const Fake_User: UserType = {
   name: "Mahdi",
