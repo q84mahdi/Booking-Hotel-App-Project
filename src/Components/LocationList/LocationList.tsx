@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import useFetch from "../../Hooks/useFetch";
 import Loader from "../Loader/Loader";
+import type { HotelType } from "../../Types/HotelType";
 
 function LocationList() {
-  const { data, isLoading } = useFetch(
+  const { data, isLoading } = useFetch<HotelType>(
     "https://booking-hotel-app-api-eight.vercel.app/hotels",
     ""
   );
@@ -15,17 +16,16 @@ function LocationList() {
       {isLoading && <Loader />}
 
       <div className="locations__list">
-        {data.map((item) => {
-          return <LocationItem key={item.id} item={item} />;
-        })}
+        {data.map((item) => (
+          <LocationItem key={item.id} item={item} />
+        ))}
       </div>
     </div>
   );
 }
-
 export default LocationList;
 
-function LocationItem({ item }) {
+function LocationItem({ item }: { item: HotelType }) {
   return (
     <div className="locations__item">
       <img
