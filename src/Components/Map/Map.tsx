@@ -11,7 +11,6 @@ import { useNavigate } from "react-router-dom";
 import useGeoLocation from "../../Hooks/useGeoLocation";
 import useLocationUrl from "../../Hooks/useLocationUrl";
 import toast from "react-hot-toast";
-import type { HotelType } from "../../Types/HotelType";
 import type { LeafletMouseEvent } from "leaflet";
 
 interface MapProps {
