@@ -15,7 +15,7 @@ interface HotelsContextType {
 }
 
 // Data initialization
-const HotelsContext = createContext<HotelsContextType | null>(null);
+const HotelsContext = createContext<HotelsContextType>({} as HotelsContextType);
 
 const Base_Url = "https://booking-hotel-app-api-eight.vercel.app/hotels";
 

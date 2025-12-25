@@ -10,9 +10,9 @@ function HotelLayout() {
       <div className="sidebar">
         <Outlet />
       </div>
+
       <Map markerLocations={hotels} />
     </div>
   );
 }
-
 export default HotelLayout;
