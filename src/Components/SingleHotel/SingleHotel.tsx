@@ -6,12 +6,11 @@ import { HiChevronDoubleLeft, HiOutlineClock } from "react-icons/hi";
 
 function SingleHotel() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { currentHotel, isLoadingCurrHotel, getSingleHotel } = useHotels();
 
-  const navigate = useNavigate();
-
   useEffect(() => {
-    getSingleHotel(id);
+    getSingleHotel(Number(id));
   }, [id]);
 
   if (isLoadingCurrHotel) {
@@ -25,7 +24,11 @@ function SingleHotel() {
       </button>
 
       <div className="room__detail">
-        <img className="room__image" src={currentHotel.xl_picture_url} alt={currentHotel.name} />
+        <img
+          className="room__image"
+          src={currentHotel.xl_picture_url}
+          alt={currentHotel.name}
+        />
 
         <div className="room__info">
           <h2 className="name">{currentHotel.name}</h2>
@@ -53,5 +56,4 @@ function SingleHotel() {
     </div>
   );
 }
-
 export default SingleHotel;

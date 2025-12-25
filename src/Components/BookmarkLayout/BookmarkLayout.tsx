@@ -10,6 +10,7 @@ function BookmarkLayout() {
       <div className="sidebar">
         <Outlet />
       </div>
+
       <Map markerLocations={bookmarks} />
     </div>
   );

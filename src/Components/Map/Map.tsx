@@ -11,9 +11,19 @@ import { useNavigate } from "react-router-dom";
 import useGeoLocation from "../../Hooks/useGeoLocation";
 import useLocationUrl from "../../Hooks/useLocationUrl";
 import toast from "react-hot-toast";
+import type { LeafletMouseEvent } from "leaflet";
 
-function Map({ markerLocations }) {
-  const [mapCenter, setMapCenter] = useState([
+interface MapProps {
+  markerLocations: {
+    id: string;
+    latitude: string;
+    longitude: string;
+    host_location: string;
+  }[];
+}
+
+function Map({ markerLocations }: MapProps) {
+  const [mapCenter, setMapCenter] = useState<[number, number]>([
     51.50548368506733, -0.12634277343750003,
   ]);
 
@@ -27,7 +37,7 @@ function Map({ markerLocations }) {
   } = useGeoLocation();
 
   useEffect(() => {
-    if (lat && lng) setMapCenter([lat, lng]);
+    if (lat && lng) setMapCenter([Number(lat), Number(lng)]);
   }, [lat, lng]);
 
   useEffect(() => {
@@ -39,11 +49,7 @@ function Map({ markerLocations }) {
 
   return (
     <div className="map-container">
-      <MapContainer
-        className="map"
-        center={mapCenter}
-        scrollWheelZoom={true}
-      >
+      <MapContainer className="map" center={mapCenter} scrollWheelZoom={true}>
         <button onClick={getPosition} className="get-location">
           {isLoadingPosition ? "Loading ..." : "Use Your Location"}
         </button>
@@ -58,7 +64,10 @@ function Map({ markerLocations }) {
         <ChangeCenter position={mapCenter} />
 
         {markerLocations.map((item) => (
-          <Marker key={item.id} position={[item.latitude, item.longitude]}>
+          <Marker
+            key={item.id}
+            position={[Number(item.latitude), Number(item.longitude)]}
+          >
             <Popup>{item.host_location}</Popup>
           </Marker>
         ))}
@@ -66,25 +75,23 @@ function Map({ markerLocations }) {
     </div>
   );
 }
-
 export default Map;
 
-function ChangeCenter({ position }) {
+function ChangeCenter({ position }: { position: [number, number] }) {
   const map = useMap();
   map.setView(position);
-  map.setZoom(10)
+  map.setZoom(10);
   return null;
 }
-
 function DetectClick() {
   const navigate = useNavigate();
 
-  useMapEvent({
-    click: (e) => {
-      if (e.originalEvent.srcElement.className !== "get-location") {
-        navigate(`/bookmarks/add?lat=${e.latlng.lat}&lng=${e.latlng.lng}`);
-      }
-    },
+  useMapEvent("click", (e: LeafletMouseEvent) => {
+    const target = e.originalEvent.target as HTMLElement;
+
+    if (!target.classList.contains("get-location")) {
+      navigate(`/bookmarks/add?lat=${e.latlng.lat}&lng=${e.latlng.lng}`);
+    }
   });
 
   return null;

@@ -5,24 +5,25 @@ import Loader from "../Loader/Loader";
 import { HiChevronDoubleLeft } from "react-icons/hi";
 import { useHotels } from "../../Contexts/HotelsContext";
 import { SearchItem } from "../Hotels/Hotels";
+import type { HotelType } from "../../Types/HotelType";
 
-let filteredHotels = [];
+let filteredHotels: HotelType[] = [];
 
 function SingleBookmark() {
   const { id } = useParams();
-  
+
   const { currentBookmark, getSingleBookmark, isLoading } = useBookmarks();
   const { hotels, currentHotel } = useHotels();
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    getSingleBookmark(id);
+    getSingleBookmark(Number(id));
   }, [id]);
 
   useEffect(() => {
-    filteredHotels = hotels.filter(
-      (item) => item.country === currentBookmark.country
+    filteredHotels = hotels.filter((item) =>
+      item.host_location.includes(currentBookmark.country)
     );
   }, [currentBookmark, hotels]);
 
