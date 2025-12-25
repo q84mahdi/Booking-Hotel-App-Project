@@ -3,6 +3,7 @@ import Loader from "../Loader/Loader";
 import { useBookmarks } from "../../Contexts/BookmarksContext";
 import ReactCountryFlag from "react-country-flag";
 import { Link } from "react-router-dom";
+import type { BookmarkType } from "../../Types/BookmarkType";
 
 function Bookmark() {
   const { bookmarks, isLoading, currentBookmark, deleteBookmark } =
@@ -17,7 +18,7 @@ function Bookmark() {
           textAlign: "center",
           fontWeight: "bold",
           color: "var(--text-500)",
-          marginTop:"2rem"
+          marginTop: "2rem",
         }}
       >
         There is no bookmarked location
@@ -47,13 +48,25 @@ function Bookmark() {
     </div>
   );
 }
-
 export default Bookmark;
 
-function BookmarkItem({ item, currentBookmark, deleteBookmark }) {
-  const handleDelete = (e, id) => {
+interface BookmarkItemProps {
+  item: BookmarkType;
+  currentBookmark: BookmarkType;
+  deleteBookmark: (id: number) => void;
+}
+
+function BookmarkItem({
+  item,
+  currentBookmark,
+  deleteBookmark,
+}: BookmarkItemProps) {
+  const handleDelete = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    id: string
+  ) => {
     e.preventDefault();
-    deleteBookmark(id);
+    deleteBookmark(Number(id));
   };
 
   return (
