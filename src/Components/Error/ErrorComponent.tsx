@@ -1,4 +1,6 @@
-function ErrorComponent({ children }) {
+import type { ReactNode } from "react";
+
+function ErrorComponent({ children }: { children: ReactNode }) {
   return (
     <div
       style={{

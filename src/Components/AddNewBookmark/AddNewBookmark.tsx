@@ -48,7 +48,7 @@ function AddNewBookmark() {
         setCityName(data.city || data.locality || "");
         setCountry(data.countryName || "");
         setCountryCode(data.countryCode);
-      } catch (error) {
+      } catch (error: any) {
         setGeoCodingError(error.message);
       } finally {
         setIsLoadingGeoCoding(false);
@@ -58,10 +58,10 @@ function AddNewBookmark() {
     fetchLocationData();
   }, [lat, lng]);
 
-  const handleAddNewBookmark = (e) => {
+  const handleAddNewBookmark = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!cityName || !country || !countryCode) return;
+    if (!cityName || !country || !countryCode || !lat || !lng) return;
 
     const newBookmark = {
       cityName,
@@ -70,6 +70,7 @@ function AddNewBookmark() {
       latitude: lat,
       longitude: lng,
       host_location: `${cityName} ${country}`,
+      id: Date.now().toString(),
     };
 
     if (
